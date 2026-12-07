@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Signal Lab — Detect Phishing Websites with Machine Learning{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot-live"></span> Live URL analysis</div>
+      <h1>Know if a link is safe before you click it.</h1>
+      <p class="lede">Signal Lab reads a website's URL the way a security analyst would — structure, domain, characters, patterns — and uses a trained machine learning model to tell you, in seconds, whether it looks like phishing.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('detect') }}" class="btn btn-primary">Scan a URL →</a>
+        <a href="{{ url_for('about') }}" class="btn btn-outline">How it works</a>
+      </div>
+    </div>
+
+    <div class="scan-card">
+      <div class="scan-line"></div>
+      <div class="eyebrow" style="margin-bottom:10px;">Sample scan</div>
+      <div class="scan-url">http://paypal-secure-login.verify-account.xyz/signin</div>
+      <div class="scan-rows">
+        <div class="scan-row"><span class="tag">HTTPS present</span><span class="val-warn">No</span></div>
+        <div class="scan-row"><span class="tag">Suspicious keywords</span><span class="val-warn">3 found</span></div>
+        <div class="scan-row"><span class="tag">Domain age pattern</span><span class="val-warn">Unusual TLD</span></div>
+        <div class="scan-row"><span class="tag">Subdomain count</span><span class="val-warn">High</span></div>
+      </div>
+      <div class="verdict" style="background:var(--danger-soft); color:var(--danger);">
+        <span>⚠ Phishing — High Risk</span><span>96% confidence</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-inset-section">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Why Signal Lab</div>
+      <h2>Built to explain itself, not just flag things</h2>
+      <p>Most link scanners give you a red or green light and nothing else. Signal Lab shows the reasoning, so you actually learn to spot phishing patterns yourself.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="icon-badge">⚡</div>
+        <h3>Instant results</h3>
+        <p>URL-based features are extracted and scored in milliseconds — no waiting on a live crawl of the target site.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge">🧠</div>
+        <h3>Five models, one winner</h3>
+        <p>Random Forest, Decision Tree, Logistic Regression, SVM, and Naive Bayes were trained and compared — the best performer is what powers every scan.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge">🔍</div>
+        <h3>Plain-English reasons</h3>
+        <p>Every verdict comes with the specific red flags the model detected — IP-based hosts, suspicious keywords, odd subdomains, and more.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge">📊</div>
+        <h3>Personal dashboard</h3>
+        <p>Every scan you run is saved to your account. Search it, filter it, or export your whole history to CSV.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge">🔒</div>
+        <h3>Privacy-respecting</h3>
+        <p>We never visit the URL you scan — only its text is analyzed. Passwords are hashed, never stored in plain text.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge">🆓</div>
+        <h3>100% free, no API keys</h3>
+        <p>No paid third-party services. The entire pipeline — dataset, training, and prediction — runs on your own machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Process</div>
+      <h2>How a scan works</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h4>You paste a URL</h4>
+        <p>Any web address — with or without "https://" in front.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h4>Features are extracted</h4>
+        <p>29 numeric signals are pulled from the URL's text: length, symbols, keywords, structure.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h4>The model scores it</h4>
+        <p>Our best-performing trained classifier estimates the probability the link is phishing.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <h4>You get a verdict</h4>
+        <p>Legitimate or Phishing, a confidence score, a risk level, and the reasons why.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-inset-section">
+  <div class="container text-center">
+    <h2>Try it on a real link right now</h2>
+    <p style="max-width:50ch; margin:0 auto 24px;">It takes less time than reading this sentence.</p>
+    <a href="{{ url_for('detect') }}" class="btn btn-primary">Scan a URL →</a>
+  </div>
+</section>
+
+{% endblock %}

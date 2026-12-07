@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Contact — Signal Lab{% endblock %}
+
+{% block content %}
+<section style="padding-top:56px;">
+  <div class="container" style="max-width:640px;">
+    <div class="section-head" style="margin-bottom:28px;">
+      <div class="eyebrow">Get in touch</div>
+      <h1>Contact us</h1>
+      <p>Found a bug, have a suggestion, or just want to say hi? Send a message below.</p>
+    </div>
+
+    <div class="detect-form-card">
+      <form id="contactForm" method="POST" action="{{ url_for('contact') }}">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" value="{{ form.name or '' }}" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="{{ form.email or '' }}" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" name="subject" value="{{ form.subject or '' }}" placeholder="What's this about?">
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" placeholder="Tell us more...">{{ form.message or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

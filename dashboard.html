@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Signal Lab{% endblock %}
+
+{% block content %}
+<section style="padding-top:56px;">
+  <div class="container">
+    <div class="section-head" style="text-align:left; max-width:none; margin-bottom:28px;">
+      <div class="eyebrow">Your account</div>
+      <h1>Prediction history</h1>
+      <p>Every URL you've scanned, in one place.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">{{ stats.total or 0 }}</div><div class="lbl">Total scans</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--danger);">{{ stats.phishing_count or 0 }}</div><div class="lbl">Flagged phishing</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--success);">{{ stats.legit_count or 0 }}</div><div class="lbl">Legitimate</div></div>
+      <div class="stat-card"><div class="num"><a href="{{ url_for('export_history') }}" class="btn btn-outline btn-sm">Export CSV</a></div><div class="lbl">Download your data</div></div>
+    </div>
+
+    <form method="GET" action="{{ url_for('dashboard') }}" class="table-toolbar">
+      <input type="text" name="search" placeholder="Search by URL..." value="{{ search }}" style="max-width:320px;">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select name="filter" onchange="this.form.submit()">
+          <option value="all" {{ 'selected' if result_filter=='all' }}>All results</option>
+          <option value="Phishing" {{ 'selected' if result_filter=='Phishing' }}>Phishing only</option>
+          <option value="Legitimate" {{ 'selected' if result_filter=='Legitimate' }}>Legitimate only</option>
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-sm">Reset</a>
+      </div>
+    </form>
+
+    {% if history %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>URL</th><th>Result</th><th>Confidence</th><th>Risk</th><th>Model</th><th>Checked</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history %}
+          <tr>
+            <td class="url-text" style="max-width:280px; overflow-wrap:anywhere;">{{ row.url }}</td>
+            <td><span class="badge {{ 'badge-phish' if row.prediction=='Phishing' else 'badge-legit' }}">{{ row.prediction }}</span></td>
+            <td>{{ row.confidence }}%</td>
+            <td><span class="badge badge-risk-{{ row.risk_level }}">{{ row.risk_level }}</span></td>
+            <td>{{ row.model_used }}</td>
+            <td>{{ row.created_at }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('delete_prediction', record_id=row.id) }}" onsubmit="return confirm('Delete this record?');">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🗂️</div>
+      <h3>No scans yet</h3>
+      <p>Once you check a URL on the Detect page, it'll show up here.</p>
+      <a href="{{ url_for('detect') }}" class="btn btn-primary" style="margin-top:12px;">Scan your first URL</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

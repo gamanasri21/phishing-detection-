@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Signal Lab{% endblock %}
+
+{% block content %}
+<section style="padding-top:56px;">
+  <div class="container">
+    <div class="section-head" style="text-align:left; max-width:none; margin-bottom:28px;">
+      <div class="eyebrow">Admin</div>
+      <h1>Control panel</h1>
+      <p>Site-wide statistics, prediction history, and contact messages.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">{{ stats.total_users }}</div><div class="lbl">Registered users</div></div>
+      <div class="stat-card"><div class="num">{{ stats.total_predictions }}</div><div class="lbl">Total scans</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--danger);">{{ stats.total_phishing }}</div><div class="lbl">Phishing detected</div></div>
+      <div class="stat-card"><div class="num">{{ stats.total_messages }}</div><div class="lbl">Contact messages</div></div>
+    </div>
+
+    {% if metrics %}
+    <div class="card" style="margin-bottom:28px;">
+      <h3>Model info</h3>
+      <p>Active model: <strong>{{ metrics.best_model }}</strong> · trained {{ metrics.trained_at }} · dataset size {{ metrics.dataset_size }}</p>
+      <div class="metric-strip">
+        {% for name, r in metrics.results.items() %}
+        <div class="metric-pill">
+          <div class="num">{{ r.f1_score }}</div>
+          <div class="lbl">{{ name }} (F1)</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabPredictions">Predictions</button>
+      <button class="tab-btn" data-tab="tabMessages">Contact Messages</button>
+    </div>
+
+    <div id="tabPredictions" class="tab-panel active">
+      {% if predictions %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>User</th><th>URL</th><th>Result</th><th>Confidence</th><th>Risk</th><th>Checked</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for row in predictions %}
+            <tr>
+              <td>{{ row.username or 'Guest' }}</td>
+              <td class="url-text" style="max-width:260px; overflow-wrap:anywhere;">{{ row.url }}</td>
+              <td><span class="badge {{ 'badge-phish' if row.prediction=='Phishing' else 'badge-legit' }}">{{ row.prediction }}</span></td>
+              <td>{{ row.confidence }}%</td>
+              <td><span class="badge badge-risk-{{ row.risk_level }}">{{ row.risk_level }}</span></td>
+              <td>{{ row.created_at }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_delete_prediction', record_id=row.id) }}" onsubmit="return confirm('Delete this record?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="icon">🗂️</div><p>No predictions recorded yet.</p></div>
+      {% endif %}
+    </div>
+
+    <div id="tabMessages" class="tab-panel">
+      {% if messages %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Received</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for msg in messages %}
+            <tr>
+              <td>{{ msg.name }}</td>
+              <td>{{ msg.email }}</td>
+              <td>{{ msg.subject }}</td>
+              <td style="max-width:280px;">{{ msg.message }}</td>
+              <td>{{ msg.created_at }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_delete_message', record_id=msg.id) }}" onsubmit="return confirm('Delete this message?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="icon">✉️</div><p>No messages yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

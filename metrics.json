@@ -1,0 +1,99 @@
+{
+  "best_model": "Logistic Regression",
+  "trained_at": "2026-08-06 08:22:02",
+  "dataset_size": 8048,
+  "train_size": 6438,
+  "test_size": 1610,
+  "results": {
+    "Random Forest": {
+      "accuracy": 0.9845,
+      "precision": 0.9829,
+      "recall": 0.9885,
+      "f1_score": 0.9857,
+      "roc_auc": 0.9857,
+      "train_time_seconds": 0.976,
+      "confusion_matrix": [
+        [
+          722,
+          15
+        ],
+        [
+          10,
+          863
+        ]
+      ]
+    },
+    "Decision Tree": {
+      "accuracy": 0.9714,
+      "precision": 0.9737,
+      "recall": 0.9737,
+      "f1_score": 0.9737,
+      "roc_auc": 0.973,
+      "train_time_seconds": 0.023,
+      "confusion_matrix": [
+        [
+          714,
+          23
+        ],
+        [
+          23,
+          850
+        ]
+      ]
+    },
+    "Logistic Regression": {
+      "accuracy": 0.9851,
+      "precision": 0.984,
+      "recall": 0.9885,
+      "f1_score": 0.9863,
+      "roc_auc": 0.984,
+      "train_time_seconds": 0.026,
+      "confusion_matrix": [
+        [
+          723,
+          14
+        ],
+        [
+          10,
+          863
+        ]
+      ]
+    },
+    "Support Vector Machine": {
+      "accuracy": 0.9845,
+      "precision": 0.9829,
+      "recall": 0.9885,
+      "f1_score": 0.9857,
+      "roc_auc": 0.9809,
+      "train_time_seconds": 1.532,
+      "confusion_matrix": [
+        [
+          722,
+          15
+        ],
+        [
+          10,
+          863
+        ]
+      ]
+    },
+    "Naive Bayes": {
+      "accuracy": 0.9391,
+      "precision": 0.985,
+      "recall": 0.9015,
+      "f1_score": 0.9414,
+      "roc_auc": 0.983,
+      "train_time_seconds": 0.005,
+      "confusion_matrix": [
+        [
+          725,
+          12
+        ],
+        [
+          86,
+          787
+        ]
+      ]
+    }
+  }
+}

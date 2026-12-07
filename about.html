@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}About — Signal Lab{% endblock %}
+
+{% block content %}
+<section style="padding-top:56px;">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">About this project</div>
+      <h1>Phishing, machine learning, and how Signal Lab connects them</h1>
+    </div>
+
+    <div class="about-block">
+      <div>
+        <h3>What is a phishing website?</h3>
+        <p>A phishing website is a fake page built to look like a trusted service — a bank, an email provider, a shopping site — in order to trick a visitor into typing in their username, password, or card details. Attackers usually deliver the link by email, SMS, or social media, disguising the real destination behind a URL that <em>looks</em> almost right ("paypa1-secure.com" instead of "paypal.com").</p>
+        <p>Because the fake page is thrown away and rebuilt constantly under new domains, blocklists that rely on "known bad" addresses are always a step behind. That's exactly the gap machine learning is good at closing — spotting the <em>pattern</em> of a phishing URL rather than memorizing a specific address.</p>
+      </div>
+      <div class="about-visual">
+        <div class="pipeline-step"><span class="dot"></span> paypal-secure-login.xyz</div>
+        <div class="pipeline-arrow">↓ looks trustworthy at a glance</div>
+        <div class="pipeline-step"><span class="dot"></span> real domain: totally unrelated</div>
+        <div class="pipeline-arrow">↓ hosted for days, then abandoned</div>
+        <div class="pipeline-step"><span class="dot"></span> blocklists lag behind</div>
+      </div>
+    </div>
+
+    <div class="about-block reverse">
+      <div>
+        <h3>What is machine learning, in plain terms?</h3>
+        <p>Machine learning is the practice of showing a computer thousands of labeled examples — "this URL was phishing," "this URL was legitimate" — until it learns the statistical patterns that separate the two, without anyone hand-writing the rules. Once trained, the model can make a judgment call on a URL it has never seen before.</p>
+        <p>Signal Lab trained five different algorithms on the same dataset and compared them head-to-head on accuracy, precision, recall, and F1-score, then kept the strongest one.</p>
+      </div>
+      <div class="about-visual">
+        <div class="pipeline-step"><span class="dot"></span> Thousands of labeled URLs</div>
+        <div class="pipeline-arrow">↓ feature extraction</div>
+        <div class="pipeline-step"><span class="dot"></span> 29 numeric signals per URL</div>
+        <div class="pipeline-arrow">↓ train 5 algorithms</div>
+        <div class="pipeline-step"><span class="dot"></span> best model saved &amp; deployed</div>
+      </div>
+    </div>
+
+    <div class="about-block">
+      <div>
+        <h3>How Signal Lab works, end to end</h3>
+        <p>When you submit a URL, it never leaves your server to "visit" the target site — that would be slow and could even be unsafe. Instead we analyze the <strong>text of the URL itself</strong>: its length, its symbols, whether it uses HTTPS, whether the host is a raw IP address, how many subdomains it has, whether it contains words attackers overuse ("verify," "secure," "login"), and more.</p>
+        <p>Those signals are fed into the trained model, which returns a probability. We turn that into a verdict (Legitimate / Phishing), a confidence percentage, a Low/Medium/High risk level, and a list of the specific signals that drove the decision.</p>
+      </div>
+      <div class="about-visual">
+        {% if metrics %}
+        <div class="pipeline-step"><span class="dot"></span> Best model: <strong>{{ metrics.best_model }}</strong></div>
+        <div class="pipeline-step"><span class="dot"></span> Trained on {{ metrics.dataset_size }} URLs</div>
+        <div class="pipeline-step"><span class="dot"></span> F1-score: {{ metrics.results[metrics.best_model].f1_score }}</div>
+        <div class="pipeline-step"><span class="dot"></span> Accuracy: {{ metrics.results[metrics.best_model].accuracy }}</div>
+        {% else %}
+        <div class="pipeline-step"><span class="dot"></span> Model not trained yet — run train_model.py</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if metrics %}
+    <div class="section-head">
+      <div class="eyebrow">Benchmarks</div>
+      <h2>How every model performed on held-out test data</h2>
+    </div>
+    <div class="metric-strip" style="margin-bottom:64px;">
+      {% for name, r in metrics.results.items() %}
+      <div class="metric-pill">
+        <div class="num">{{ (r.accuracy * 100) | round(1) }}%</div>
+        <div class="lbl">{{ name }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="section-head">
+      <div class="eyebrow">Benefits</div>
+      <h2>Why this approach helps</h2>
+    </div>
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="card"><h3>No live crawling</h3><p>Because it only reads the URL text, results are instant and never put your server at risk of visiting a malicious page.</p></div>
+      <div class="card"><h3>Generalizes to new attacks</h3><p>Pattern-based detection can flag freshly-registered phishing domains that blocklists haven't seen yet.</p></div>
+      <div class="card"><h3>Transparent, not a black box</h3><p>Every verdict is paired with the actual signals that triggered it, so you can judge the reasoning yourself.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

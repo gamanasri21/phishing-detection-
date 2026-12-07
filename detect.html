@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Detect a Phishing URL — Signal Lab{% endblock %}
+
+{% block content %}
+<section style="padding-top:56px;">
+  <div class="container detect-shell">
+    <div class="section-head" style="margin-bottom:28px;">
+      <div class="eyebrow">Detection engine</div>
+      <h1>Check a website URL</h1>
+      <p>Paste any web address below. We'll analyze its structure and tell you whether it looks legitimate or like phishing.</p>
+    </div>
+
+    <div class="detect-form-card">
+      <form id="detectForm" method="POST" action="{{ url_for('detect') }}">
+        <div class="form-group">
+          <label for="urlInput">Website URL</label>
+          <div class="detect-input-row">
+            <input type="text" id="urlInput" name="url" placeholder="e.g. example.com or https://example.com/login"
+                   value="{{ submitted_url or '' }}" autocomplete="off">
+            <button type="submit" class="btn btn-primary" id="detectBtn">
+              <span class="spinner"></span>
+              <span class="btn-label">Scan URL</span>
+            </button>
+          </div>
+          <div class="field-error" id="urlError"></div>
+          <div class="field-hint">We only analyze the text of the URL — we never visit the destination site.</div>
+        </div>
+      </form>
+    </div>
+
+    <div id="resultContainer">
+      {% if result %}
+        <div class="result-card">
+          <div class="result-header">
+            <div>
+              <div class="field-hint mb-0">RESULT FOR</div>
+              <div class="url-text" style="font-size:0.95rem; word-break:break-all;">{{ result.url }}</div>
+            </div>
+            <span class="verdict-pill {{ 'verdict-phish' if result.prediction == 'Phishing' else 'verdict-legit' }}">
+              {{ '⚠️ Phishing' if result.prediction == 'Phishing' else '✅ Legitimate' }}
+            </span>
+          </div>
+
+          <div class="result-meta">
+            <div class="meta-box">
+              <div class="label">Confidence</div>
+              <div class="value">{{ result.confidence }}%</div>
+            </div>
+            <div class="meta-box risk-{{ result.risk_level }}">
+              <div class="label">Risk Level</div>
+              <div class="value">{{ result.risk_level }}</div>
+            </div>
+            <div class="meta-box">
+              <div class="label">Model Used</div>
+              <div class="value" style="font-size:1rem;">{{ result.model_used }}</div>
+            </div>
+          </div>
+
+          <h4>Why this result?</h4>
+          <ul class="reasons-list">
+            {% for reason in result.reasons %}
+              <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card" style="margin-top:28px;">
+      <h3>Tips while you wait</h3>
+      <p>Hover over a link (don't click) to preview its real destination. Be suspicious of urgent language ("your account will be suspended"), misspelled brand names, and links that don't use HTTPS.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
